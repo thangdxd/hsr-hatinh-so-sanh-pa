@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Phương án Đường sắt tốc độ cao qua Hà Tĩnh dự kiến thiết kế và so sánh thế nào? | Chuyên đề Interactive</title>
+  <meta name="description" content="Trực quan hóa GIS &amp; 3D so sánh 03 phương án hướng tuyến và vị trí Ga Hà Tĩnh, Ga Vũng Áng thuộc Dự án Đường sắt tốc độ cao Bắc – Nam đoạn qua tỉnh Hà Tĩnh." />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="Phương án Đường sắt tốc độ cao qua Hà Tĩnh dự kiến thiết kế và so sánh thế nào?" />
+  <meta property="og:description" content="Bản đồ Scrollytelling 16 bước đối chiếu song song PA1 – PA2 – PA3, trắc dọc kỹ thuật 350 km/h, quy hoạch 3.622 lô Vũng Áng và mô hình 3D tương tác." />
+  <meta property="og:image" content="https://thangdxd.github.io/hsr-hatinh-so-sanh-pa/assets/images/3d_capture_ga_vungang.jpg" />
+  <meta property="og:url" content="https://thangdxd.github.io/hsr-hatinh-so-sanh-pa/" />
+
+  <!-- Fonts: Inter & Merriweather (VnExpress Editorial & Interactive Standard) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Merriweather:wght@700;900&display=swap" rel="stylesheet" />
+
+  <!-- MapLibre GL JS 4.7.1 (Exact GIS Engine of VnExpress Interactive) -->
+  <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" />
+  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+
+  <link rel="stylesheet" href="assets/css/vne_hsr.css" />
+</head>
+<body>
+
+  <!-- Top Sticky Editorial Masthead -->
+  <header class="vne-topbar" id="vne-topbar">
+    <div class="vne-brand">
+      <span class="vne-badge">Interactive</span>
+      <div class="vne-breadcrumb">
+        Đường sắt tốc độ cao Bắc – Nam <span>/</span> So sánh phương án đoạn Hà Tĩnh
+      </div>
+    </div>
+
+    <nav class="vne-chapter-nav" aria-label="Điều hướng chương">
+      <button class="vne-chap-btn active" data-jump="step-1">1. Tổng quan</button>
+      <button class="vne-chap-btn" data-jump="step-3">2. Vi chỉnh &amp; Ga Hà Tĩnh</button>
+      <button class="vne-chap-btn" data-jump="step-6">3. So sánh 3 PA</button>
+      <button class="vne-chap-btn" data-jump="step-11">4. Ga Vũng Áng &amp; QH</button>
+      <button class="vne-chap-btn" data-jump="step-15">5. Bảng chỉ tiêu</button>
+      <button class="vne-chap-btn" data-jump="step-16">6. Tự khám phá</button>
+    </nav>
+
+    <div class="vne-top-actions">
+      <button class="vne-btn-outline" id="btn-toggle-profile" title="Bật/tắt biểu đồ Trắc dọc kỹ thuật">
+        📈 Trắc dọc
+      </button>
+      <button class="vne-btn-3d" id="btn-open-3d" title="Mở mô hình 3D tương tác Ga Hà Tĩnh – Vũng Áng – Đèo Ngang">
+        🚄 Mô hình 3D
+      </button>
+    </div>
+
+    <div class="vne-progress-track">
+      <div class="vne-progress-bar" id="vne-progress-bar"></div>
+    </div>
+  </header>
+
+  <!-- Main Interactive Map Scrollytelling Section -->
+  <main class="vne-story-section">
+
+    <!-- 100vh Sticky GIS Viewport -->
+    <div class="vne-map-sticky-viewport" id="vne-sticky-viewport">
+
+      <!-- Primary Single Full-Bleed Map -->
+      <div id="vne-map-main"></div>
+
+      <!-- Synchronized Dual-Map Split View (VnExpress Steps 5-11 Style) -->
+      <div class="vne-split-view" id="vne-map-split-view">
+        <div class="vne-split-badge-center">⇄ ĐỒNG BỘ 1:1 · KÉO HOẶC ZOOM ĐỂ ĐỐI CHIẾU</div>
+
+        <div class="vne-split-pane left">
+          <div class="vne-split-header">
+            <span class="dot" id="split-left-dot" style="background:#ef4444"></span>
+            <span id="split-left-title">Phương án 1 (Vi chỉnh Pre-FS)</span>
+            <select class="vne-split-select" id="split-left-select" aria-label="Chọn lớp bản đồ trái">
+              <option value="pa1" selected>PA1 · Vi chỉnh Pre-FS</option>
+              <option value="struct_pa1">PA1 · Kết cấu Cầu/Hầm</option>
+              <option value="va_pa1">Ga Vũng Áng PA1 + Quy hoạch</option>
+              <option value="pa2">PA2 · Hướng Đông</option>
+              <option value="pa3">PA3 · Hướng Tây ĐBCT</option>
+            </select>
+          </div>
+          <div class="vne-split-canvas" id="vne-map-left"></div>
+        </div>
+
+        <div class="vne-split-pane right">
+          <div class="vne-split-header">
+            <span class="dot" id="split-right-dot" style="background:#06b6d4"></span>
+            <span id="split-right-title">Phương án 2 (Hướng Đông)</span>
+            <select class="vne-split-select" id="split-right-select" aria-label="Chọn lớp bản đồ phải">
+              <option value="pa2" selected>PA2 · Hướng Đông ven biển</option>
+              <option value="pa3">PA3 · Hướng Tây ĐBCT</option>
+              <option value="struct_pa3">PA3 · Chuỗi 13 Hầm xuyên núi</option>
+              <option value="va_pa2">Ga Vũng Áng PA2 + Vệ tinh</option>
+              <option value="sat_clean">Hiện trạng Vệ tinh Esri</option>
+            </select>
+          </div>
+          <div class="vne-split-canvas" id="vne-map-right"></div>
+        </div>
+      </div>
+
+      <!-- Step 1 Hero Vignette & Headline -->
+      <div class="vne-hero-gradient" id="vne-hero-gradient"></div>
+      <div class="vne-hero-intro" id="vne-hero-intro">
+        <div class="vne-hero-kicker">🚄 Nghị quyết 172/2024/QH15 · Tỉnh Hà Tĩnh</div>
+        <h1>Phương án Đường sắt tốc độ cao qua Hà Tĩnh dự kiến thiết kế và so sánh thế nào?</h1>
+        <p>
+          Đi qua 23 xã, phường dài hơn 102,7 km từ Đức Quang đến dãy Hoành Sơn, đoạn tuyến qua Hà Tĩnh được nâng chuẩn bán kính cong tối thiểu lên 7.000 m cho vận tốc 350 km/h và đặt lên bàn cân 3 phương án hướng tuyến cùng 2 kịch bản chiến lược cho Ga Vũng Áng.
+        </p>
+        <div class="vne-hero-kpis">
+          <div class="vne-hero-kpi">
+            <strong>350 km/h</strong>
+            <span>Vận tốc thiết kế · Rmin 7.000 m</span>
+          </div>
+          <div class="vne-hero-kpi">
+            <strong>~105,8 km</strong>
+            <span>Hành lang qua tỉnh Hà Tĩnh</span>
+          </div>
+          <div class="vne-hero-kpi">
+            <strong>03 Phương án</strong>
+            <span>PA1 Vi chỉnh · PA2 Đông · PA3 Tây</span>
+          </div>
+          <div class="vne-hero-kpi">
+            <strong>~36.358 tỷ</strong>
+            <span>Chi phí đoạn SS Km350–Km422,7 (PA1)</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 4 Elbow-Leader 3D Architectural Callouts (Captured from User's 3D Model) -->
+      <div class="vne-step4-overlay" id="vne-step4-overlay">
+        <svg id="vne-step4-svg"></svg>
+
+        <div class="vne-arch-card pos-1" id="arch-card-1" data-lng="105.871915" data-lat="18.316352" data-img="assets/images/3d_capture_ga_hatinh.jpg" data-cap="Phối cảnh 3D Ga Hà Tĩnh (Km332+232, P. Hà Huy Tập) – Kiến trúc mái cánh chim trên cao (+11,5 m) kết nối quảng trường và khu đô thị TOD.">
+          <img src="assets/images/3d_capture_ga_hatinh.jpg" alt="Ga Hà Tĩnh 3D" />
+          <div class="vne-arch-card-body">
+            <div class="vne-arch-card-tag">Km332+232 · P. Hà Huy Tập</div>
+            <div class="vne-arch-card-title">Ga Hà Tĩnh &amp; Quảng trường TOD</div>
+          </div>
+        </div>
+
+        <div class="vne-arch-card pos-2" id="arch-card-2" data-lng="105.9025" data-lat="18.2820" data-img="assets/images/3d_capture_caucan_donglua.jpg" data-cap="Kết cấu cầu cạn tiêu chuẩn vượt đồng bằng Hà Tĩnh (chiếm 80–88% chiều dài tuyến, thu hẹp ranh GPMB xuống ±26 m).">
+          <img src="assets/images/3d_capture_caucan_donglua.jpg" alt="Cầu cạn vượt đồng lúa 3D" />
+          <div class="vne-arch-card-body">
+            <div class="vne-arch-card-tag">Km336+200 · Cầu cạn 80–88% tuyến</div>
+            <div class="vne-arch-card-title">Cầu cạn vượt đồng bằng &amp; lưới điện</div>
+          </div>
+        </div>
+
+        <div class="vne-arch-card pos-3" id="arch-card-3" data-lng="106.309918" data-lat="18.036089" data-img="assets/images/3d_capture_ga_vungang.jpg" data-cap="Tổ hợp Ga Vũng Áng (Km390+885, cao độ ray +36,3 m) liên thông Ga Đường sắt Quốc gia qua cầu bộ hành Skybridge và cụm tháp TOD.">
+          <img src="assets/images/3d_capture_ga_vungang.jpg" alt="Ga Vũng Áng & Skybridge 3D" />
+          <div class="vne-arch-card-body">
+            <div class="vne-arch-card-tag">Km390+885 · P. Sông Trí</div>
+            <div class="vne-arch-card-title">Ga Vũng Áng &amp; Cầu nối Skybridge</div>
+          </div>
+        </div>
+
+        <div class="vne-arch-card pos-4" id="arch-card-4" data-lng="106.3955" data-lat="17.9560" data-img="assets/images/3d_capture_cuaham_deongang.jpg" data-cap="Cửa Bắc cụm hầm đôi xuyên dãy Hoành Sơn / Đèo Ngang (đỉnh núi 722 m sát biển; 2 hầm dài 3,75 km và 4,41 km ở PA1).">
+          <img src="assets/images/3d_capture_cuaham_deongang.jpg" alt="Cửa hầm Đèo Ngang Hoành Sơn 3D" />
+          <div class="vne-arch-card-body">
+            <div class="vne-arch-card-tag">Km399 – Km408 · Đỉnh 722 m</div>
+            <div class="vne-arch-card-title">Cụm hầm xuyên núi Hoành Sơn</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dynamic Top-Left Floating Legend -->
+      <div class="vne-floating-legend hidden" id="vne-floating-legend"></div>
+
+      <!-- Interactive Longitudinal Profile Drawer (Trắc dọc Km350 -> Km422.7) -->
+      <div class="vne-profile-drawer" id="vne-profile-drawer">
+        <div class="vne-prof-head">
+          <div class="vne-prof-title">
+            <span>📈 Trắc dọc kỹ thuật (Km350 → Km422,7)</span>
+            <span id="vne-prof-hover-lbl" style="color:#38bdf8;font-weight:800;">Di chuột để dò lý trình &amp; cao độ</span>
+          </div>
+          <div class="vne-prof-tabs">
+            <button class="vne-prof-tab active" data-opt="pa1">PA1 (Đỉnh +160m)</button>
+            <button class="vne-prof-tab" data-opt="pa2">PA2 (Đỉnh +133m)</button>
+            <button class="vne-prof-tab" data-opt="pa3">PA3 (13 hầm · +148m)</button>
+          </div>
+        </div>
+        <canvas id="vne-profile-canvas" width="650" height="155"></canvas>
+        <div class="vne-prof-readout">
+          <span><b style="color:#22c55e">▬</b> Mặt đất tự nhiên (Hoành Sơn +722 m)</span>
+          <span><b style="color:#ef4444">▬</b> Đường đỏ đỉnh ray (i_max ≤ 15‰)</span>
+          <span><b style="color:#38bdf8">■</b> Cầu cạn &nbsp; <b style="color:#f97316">■</b> Hầm xuyên núi</span>
+        </div>
+      </div>
+
+      <!-- Step 16 Self-Service Interactive Map Explorer HUD -->
+      <div class="vne-explorer-hud" id="vne-explorer-hud">
+        <div class="vne-explorer-top-pills">
+          <div class="vne-pill-group">
+            <button class="vne-mode-pill active" data-exmode="routes">3 Phương án Tuyến</button>
+            <button class="vne-mode-pill" data-exmode="structures">Kết cấu Cầu – Hầm</button>
+            <button class="vne-mode-pill" data-exmode="vungang">Quy hoạch Vũng Áng</button>
+            <button class="vne-mode-pill" data-exmode="satellite">Vệ tinh Thực địa</button>
+          </div>
+          <span class="vne-click-hint">👆 Click để chuyển chế độ bản đồ</span>
+        </div>
+
+        <aside class="vne-explorer-card">
+          <div class="vne-search-wrap">
+            <span class="vne-search-icon">🔍</span>
+            <input type="text" class="vne-search-input" id="vne-explorer-search" placeholder="Tìm xã/phường, ga, khu TĐC, Km..." autocomplete="off" />
+            <button class="vne-search-clear" id="vne-search-clear" title="Xóa">×</button>
+            <div class="vne-search-dropdown" id="vne-search-dropdown"></div>
+          </div>
+
+          <div class="vne-slider-row">
+            <div class="vne-slider-label">
+              <span>Độ đậm lớp quy hoạch / chuyên đề</span>
+              <strong id="vne-opacity-val">85%</strong>
+            </div>
+            <input type="range" id="vne-opacity-slider" min="10" max="100" value="85" />
+          </div>
+
+          <div class="vne-filter-sec-title">Phương án tuyến &amp; Hạ tầng</div>
+          <div class="vne-filter-grid" id="vne-layer-toggles">
+            <label class="vne-chk-label">
+              <input type="checkbox" data-layer="pa1" checked />
+              <span class="vne-chk-box" style="background:#ef4444">✓</span> PA1 (Kiến nghị)
+            </label>
+            <label class="vne-chk-label">
+              <input type="checkbox" data-layer="pa2" checked />
+              <span class="vne-chk-box" style="background:#06b6d4">✓</span> PA2 (Phía Đông)
+            </label>
+            <label class="vne-chk-label">
+              <input type="checkbox" data-layer="pa3" checked />
+              <span class="vne-chk-box" style="background:#d946ef">✓</span> PA3 (Phía Tây)
+            </label>
+            <label class="vne-chk-label">
+              <input type="checkbox" data-layer="prefs" />
+              <span class="vne-chk-box" style="background:#f59e0b">✓</span> Tim gốc Pre-FS
+            </label>
+            <label class="vne-chk-label">
+              <input type="checkbox" data-layer="stations" checked />
+              <span class="vne-chk-box" style="background:#10b981">✓</span> Nhà ga &amp; TOD
+            </label>
+            <label class="vne-chk-label">
+              <input type="checkbox" data-layer="tdc" checked />
+              <span class="vne-chk-box" style="background:#facc15;color:#1e293b">✓</span> 34 Khu TĐC
+            </label>
+            <label class="vne-chk-label">
+              <input type="checkbox" data-layer="adjustments" checked />
+              <span class="vne-chk-box" style="background:#fb7185">✓</span> 9 Điểm vi chỉnh
+            </label>
+            <label class="vne-chk-label">
+              <input type="checkbox" data-layer="power" />
+              <span class="vne-chk-box" style="background:#a855f7">✓</span> Điện 500/220kV
+            </label>
+          </div>
+
+          <div class="vne-filter-sec-title">12 Nhóm đất Quy hoạch Vũng Áng</div>
+          <div class="vne-filter-grid" id="vne-zoning-toggles"></div>
+        </aside>
+      </div>
+
+      <!-- Bottom-Right Vertical Dark Map Controls -->
+      <div class="vne-map-nav">
+        <button class="vne-nav-btn" id="nav-zoom-in" title="Phóng to">+</button>
+        <button class="vne-nav-btn" id="nav-zoom-out" title="Thu nhỏ">−</button>
+        <button class="vne-nav-btn" id="nav-pitch" title="Góc nhìn nghiêng 3D">3D</button>
+        <button class="vne-nav-btn" id="nav-north" title="Xoay về hướng Bắc">↑</button>
+        <button class="vne-nav-btn" id="nav-reset" title="Toàn cảnh Hà Tĩnh">⟲</button>
+      </div>
+
+    </div><!-- /.vne-map-sticky-viewport -->
+
+    <!-- =================================================================
+         16-Step Scrollytelling Narrative Track
+         ================================================================= -->
+    <div class="vne-steps-track" id="vne-steps-track">
+
+      <!-- STEP 1: Toàn cảnh -->
+      <section class="vne-step-item step-hero" data-step="1" id="step-1">
+        <article class="vne-step-card">
+          <div class="vne-step-meta">
+            <span class="vne-step-num">Bước 01 / 16 · Tổng quan</span>
+            <span class="vne-step-km">Toàn tuyến 1.541 km</span>
+          </div>
+          <h2>Mắt xích chiến lược Bắc Trung Bộ trên trục tốc độ cao 350 km/h</h2>
+          <p>
+            Theo <strong>Nghị quyết 172/2024/QH15</strong>, tuyến Đường sắt tốc độ cao Bắc – Nam dài <strong>1.541 km</strong> (60% cầu, 10% hầm, 30% nền đất), khổ đôi 1.435 mm, tổng mức đầu tư <strong>67,34 tỷ USD</strong>, dự kiến khởi công cuối năm 2026 và vận hành năm 2035.
+          </p>
+          <p>
+            Đoạn qua <strong>tỉnh Hà Tĩnh</strong> dài hơn <strong>102,7 – 105,8 km</strong> xuyên qua <strong>23 xã, phường</strong> từ Đức Quang (giáp Nghệ An) tới dãy Hoành Sơn – Đèo Ngang (giáp Quảng Trị), kết nối trực tiếp TP. Hà Tĩnh và Khu kinh tế biển nước sâu Vũng Áng.
+          </p>
+          <div class="vne-kpi-grid">
+            <div class="vne-kpi-box">
+              <span class="val">02 Ga khách</span>
+              <span class="lbl">Ga Hà Tĩnh &amp; Ga Vũng Áng</span>
+            </div>
+            <div class="vne-kpi-box">
+              <span class="val">01 Ga hàng</span>
+              <span class="lbl">Kết nối Cảng Vũng Áng</span>
+            </div>
+            <div class="vne-kpi-box">
+              <span class="val">03 Trạm BD</span>
+              <span class="lbl">Việt Xuyên · Cẩm Lạc · Kỳ Tân</span>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- STEP 2: Pre-FS & Nâng chuẩn Rmin 7000m -->
+      <section class="vne-step-item" data-step="2" id="step-2">
+        <article class="vne-step-card">
+          <div class="vne-step-meta">
+            <span class="vne-step-num">Bước 02 / 16 · Tiêu chuẩn kỹ thuật</span>
+            <span class="vne-step-km">Km295 → Km400+817</span>
+          </div>
+          <h2>Kế thừa tuyến Pre-FS và nâng bán kính cong tối thiểu lên 7.000 m</h2>
+          <p>
+            Ở bước Tiền khả thi (<span class="hl-prefs">Pre-FS</span>, dài 102,70 km, đã được tỉnh thống nhất nguyên tắc tại VB 4687/UBND-GT1), toàn đoạn có 13 đường cong với 8 vị trí <code>R = 6.500 m</code> (và <code>R = 4.000 m</code> gần ga Vinh).
+          </p>
+          <p>
+            Bước nghiên cứu điều chỉnh đã chuẩn hóa tiêu chuẩn đường không ba lát tốc độ <strong>350 km/h</strong>: giảm từ 13 xuống còn <strong>11 đường cong</strong>, toàn bộ nâng lên <strong>R<sub>min</sub> = 7.000 m</strong>, khoảng cách hai tim đường <strong>5,0 m</strong> (đáp ứng sóng áp đoàn tàu EMU tránh nhau) và độ dốc dọc tối đa <strong>15‰</strong>.
+          </p>
+          <div class="vne-kpi-grid">
+            <div class="vne-kpi-box">
+              <span class="val" style="color:#dc2626">7.000 m</span>
+              <span class="lbl">Rmin mới (tăng từ 6.500 m)</span>
+            </div>
+            <div class="vne-kpi-box">
+              <span class="val">11 cong</span>
+              <span class="lbl">Giảm 2 đỉnh cong so Pre-FS</span>
+            </div>
+            <div class="vne-kpi-box">
+              <span class="val">15‰</span>
+              <span class="lbl">Độ dốc dọc thiết kế tối đa</span>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- STEP 3: 9 Điểm vi chỉnh theo ý kiến UBND tỉnh -->
+      <section class="vne-step-item" data-step="3" id="step-3">
+        <article class="vne-step-card">
+          <div class="vne-step-meta">
+            <span class="vne-step-num">Bước 03 / 16 · Ý kiến địa phương</span>
+            <span class="vne-step-km">VB 4092/UBND-GT</span>
+          </div>
+          <h2>9 vị trí vi chỉnh tránh di tích, nhà thờ, hạ tầng và mỏ vật liệu</h2>
+          <p>
+            Thực hiện văn bản <strong>4092/UBND-GT ngày 16/06/2025</strong> của UBND tỉnh Hà Tĩnh, <span class="hl-pa1">Phương án 1</span> đã rà soát, vi chỉnh 9 điểm nhạy cảm dọc hành lang, đồng thời áp dụng kết cấu cầu cạn để thu hẹp ranh GPMB thực tế xuống khoảng <strong>32–52 m</strong> (theo NĐ 16/2026/NĐ-CP).
+          </p>
+          <div class="vne-adj-chips" id="vne-adj-chips"></div>
+          <div class="vne-adj-preview" id="vne-adj-preview">
+            <img id="vne-adj-img" src="assets/images/adj_01_den_ca.jpg" alt="Bản vẽ vi chỉnh cục bộ" />
+            <div class="vne-adj-preview-body" id="vne-adj-desc">
+              <strong>#1. Đền Cả – Xã Đức Quang:</strong> Dịch tim tuyến an toàn cách khu di tích 130–170 m. (Bấm vào ảnh để phóng to bản vẽ CAD).
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- STEP 4: Phối cảnh 3D Ga - TOD - Cầu - Hầm (Elbow leaders) -->
+      <section class="vne-step-item" data-step="4" id="step-4">
+        <article class="vne-step-card">
+          <div class="vne-step-meta">
+            <span class="vne-step-num">Bước 04 / 16 · Không gian kiến trúc 3D</span>
+            <span class="vne-step-km">Mô hình BIM / 3D</span>
+          </div>
+          <h2>Diện mạo 3D các tổ hợp nhà ga trên cao, cầu cạn và hầm Hoành Sơn</h2>
+          <p>
+            Trên nền bản đồ hành lang, 4 thẻ phối cảnh 3D bên trái trích xuất trực tiếp từ mô hình số 3D của dự án: từ <strong>Ga Hà Tĩnh</strong> mái cánh chim (+11,5 m), hệ thống <strong>cầu cạn vượt đồng bằng</strong>, tới tổ hợp <strong>Ga Vũng Áng (+36,3 m)</strong> kết nối cầu bộ hành Skybridge sang Ga đường sắt quốc gia và <strong>cụm hầm đôi xuyên dãy Hoành Sơn</strong>.
+          </p>
+          <button class="vne-btn-3d" onclick="window.open3DModal()" style="width:100%;justify-content:center;padding:10px 16px;">
+            🚄 Khám phá trực tiếp Mô hình 3D &amp; Lái tàu 350 km/h
+          </button>
+        </article>
+      </section>
+
+      <!-- STEP 5: So sánh vị trí Ga Hà Tĩnh -->
+      <section class="vne-step-item" data-step="5" id="step-5">
+        <article class="vne-step-card">
+          <div class="vne-step-meta">
+            <span class="vne-step-num">Bước 05 / 16 · Phương án Ga Hà Tĩnh</span>
+            <span class="vne-step-km">Km332+232 · P. Hà Huy Tập</span>
+          </div>
+          <h2>Vì sao kiến nghị giữ Ga Hà Tĩnh tại Phường Hà Huy Tập theo PA1?</h2>
+          <p>
+            Ba vị trí Ga Hà Tĩnh đã được đối chiếu tại khu vực TP. Hà Tĩnh (cách Ga Vinh ~51,6 – 54,4 km):
+          </p>
+          <div class="vne-opt-pills">
+            <div class="vne-opt-row pa1">
+              <div class="vne-opt-row-head">
+                <span>Ga PA1 (P. Hà Huy Tập · Km332+232)</span>
+                <span class="vne-badge-rec">★ Kiến nghị (4 Tốt, 0 Kém)</span>
+              </div>
+              Lệch chỉ ~100 m so với Pre-FS; mặt bằng chủ yếu ruộng lúa, rất ít GPMB nhà dân, quỹ đất rộng hai bên để phát triển Quảng trường &amp; TOD, cách nội thị 3–4 km.
+            </div>
+            <div class="vne-opt-row pa2">
+              <div class="vne-opt-row-head">
+                <span>Ga PA2 (Dịch ~2,3 km Đông Bắc vào nội thị)</span>
+                <span style="color:#dc2626;font-size:11px;">3 Tốt · 3 Kém</span>
+              </div>
+              Sát trục đô thị lớn nhưng cắt qua khu dân cư dày đặc, quỹ đất TOD bị bao vây chật hẹp.
+            </div>
+            <div class="vne-opt-row pa3">
+              <div class="vne-opt-row-head">
+                <span>Ga PA3 (Dịch ~2,3 km Tây Nam phía ĐBCT)</span>
+                <span style="color:#64748b;font-size:11px;">0 Tốt · 3 Kém</span>
+              </div>
+              Đất trống rộng nhưng xa trung tâm TP. Hà Tĩnh tới ~6 km, tuyến đến ga dài thêm 2,9 km.
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- STEP 6: Tổng quan 3 Phương án đoạn Km350 - Km422.7 -->
+      <section class="vne-step-item" data-step="6" id="step-6">
+        <article class="vne-step-card">
+          <div class="vne-step-meta">
+            <span class="vne-step-num">Bước 06 / 16 · Phân nhánh 3 Phương án</span>
+            <span class="vne-step-km">Km350+000 → Km422+735</span>
+          </div>
+          <h2>Từ Cẩm Hưng (Km350) đến Quảng Trị: Ba triết lý chọn tuyến khác biệt</h2>
+          <p>
+            Từ điểm đầu so sánh tại xã Cẩm Hưng (<code>Km350+000</code>) đến điểm cuối chung tại Quảng Trạch, ba hướng tuyến tách thành ba hành lang rõ rệt giữa dãy Trường Sơn và biển Đông:
+          </p>
+          <div class="vne-opt-pills">
+            <div class="vne-opt-row pa1">
+              <div class="vne-opt-row-head">
+                <span>PA1 · Vi chỉnh Pre-FS (72,73 km)</span>
+                <span class="vne-badge-rec">36.358 tỷ · Cân bằng nhất</span>
+              </div>
+              Cầu 58,19 km · Hầm 10,34 km (4 hầm) · GPMB 327,79 ha (839 nhà) · Không cắt CT.01.
+            </div>
+            <div class="vne-opt-row pa2">
+              <div class="vne-opt-row-head">
+                <span>PA2 · Đi phía Đông hướng biển (73,97 km)</span>
+                <span class="vne-badge-consider">36.872 tỷ · Đô thị biển</span>
+              </div>
+              Tách tại Km366 về phía biển · Cầu 63,08 km · Ít hầm nhất 8,71 km (3 hầm) · Cắt nhiều KDC nhất (1.389 nhà) · Mở ra Ga Vũng Áng mới.
+            </div>
+            <div class="vne-opt-row pa3">
+              <div class="vne-opt-row-head">
+                <span>PA3 · Đi phía Tây ĐBCT (69,99 km)</span>
+                <span style="color:#a21caf;font-size:11px;">38.764 tỷ · Nhiều hầm</span>
+              </div>
+              Ngắn nhất (−2,74 km) &amp; ít GPMB nhất (250,85 ha / 599 nhà), nhưng đi xuyên núi tới <strong>23,27 km hầm (13 hầm)</strong> khiến chi phí cao nhất.
+            </div>
+          </div>
+          <div class="vne-thumb-grid">
+            <div class="vne-thumb-item full" data-lightbox="assets/images/3d_pa1_2_3.jpg" data-caption="Mô hình địa hình 3D tổng thể đối chiếu 3 phương án PA1, PA2 và PA3 nhìn từ biển Đông vào dãy Hoành Sơn.">
+              <img src="assets/images/3d_pa1_2_3.jpg" alt="Hình 3D tổng thể PA1 PA2 PA3" />
+              <div class="vne-thumb-cap">🔍 Phối cảnh địa hình 3D toàn đoạn PA1 · PA2 · PA3 (Click phóng to)</div>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- STEP 7: SPLIT-SCREEN 1: PA1 vs PA2 -->
+      <section class="vne-step-item step-split" data-step="7" id="step-7">
+        <article class="vne-step-card">
+          <div class="vne-step-meta">
+            <span class="vne-step-num">Bước 07 / 16 · Chia đôi bản đồ đồng bộ</span>
+            <span class="vne-step-km">Km366 → Km400</span>
+          </div>
+          <h2>Đối chiếu song song PA1 và PA2: Bài toán tránh khu dân cư đồng bằng Kỳ Anh</h2>
+          <p>
+            Trên màn hình chia đôi đồng bộ 1:1 (kéo hoặc zoom bên nào bên kia di chuyển theo), từ <code>Km366</code> (xã Kỳ Xuân), <span class="hl-pa2">PA2 (bên phải)</span> mở hướng vòng về phía Đông qua Kỳ Anh – Kỳ Khang – Hải Ninh.
+          </p>
+          <p>
+            Nhờ đi qua vùng đồng bằng ven biển bằng phẳng, <span class="hl-pa2">PA2</span> đạt độ dốc êm nhất (đỉnh đường đỏ chỉ +133 m, không có trụ cầu nào cao quá 60 m, chỉ có 3 hầm dài 8,71 km). Tuy nhiên, PA2 cắt qua <strong>26 khu dân cư (9,9 km, khoảng 1.389 nhà)</strong> — nhiều hơn <span class="hl-pa1">PA1 (bên trái: 17 chỗ, 839 nhà)</span> tới <strong>550 hộ dân</strong>.
+          </p>
+          <div class="vne-kpi-grid">
+            <div class="vne-kpi-box">
+              <span class="val" style="color:#dc2626">839 nhà</span>
+              <span class="lbl">PA1 thu hồi (6,5 km KDC)</span>
+            </div>
+            <div class="vne-kpi-box">
+              <span class="val" style="color:#0891b2">1.389 nhà</span>
+              <span class="lbl">PA2 thu hồi (9,9 km KDC)</span>
+            </div>
+            <div class="vne-kpi-box">
+              <span class="val">+514 tỷ</span>
+              <span class="lbl">PA2 cao hơn PA1 (chưa GPMB)</span>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- STEP 8: SPLIT-SCREEN 2: PA1 vs PA3 (Chuỗi hầm xuyên núi phía Tây) -->
+      <section class="vne-step-item step-split" data-step="8" id="step-8">
+        <article class="vne-step-card">
+          <div class="vne-step-meta">
+            <span class="vne-step-num">Bước 08 / 16 · Cầu cạn vs Chuỗi hầm núi</span>
+            <span class="vne-step-km">Km355 → Km383</span>
+          </div>
+          <h2>Đối chiếu PA1 và PA3: Giảm 240 hộ dân nhưng tăng thêm gần 13 km hầm xuyên núi</h2>
+          <p>
+            Quan sát kết cấu phân màu trên hai khung bản đồ: trong khi <span class="hl-pa1">PA1 (trái)</span> chủ yếu đi bằng <span class="hl-bridge">cầu cạn liên tục 19,3 km &amp; 15,8 km</span> dọc chân đồi và chỉ có 2 hầm ngắn tại Kỳ Văn (tổng 2,18 km), thì <span class="hl-pa3">PA3 (phải)</span> ép sâu về phía Tây đường bộ cao tốc.
+          </p>
+          <p>
+            Địa hình đồi núi chia cắt buộc <span class="hl-pa3">PA3</span> phải đào liên tiếp <strong>11 hầm trên đoạn Km355–Km382</strong> (riêng hầm Kỳ Văn – Kỳ Lạc – Kỳ Hoa dài tới <strong>6,43 km</strong>), nâng tổng chiều dài hầm lên <strong>23,27 km</strong> (gấp 2,25 lần PA1). Với suất đầu tư hầm NATM <strong>884,76 tỷ/km</strong> (cao gần gấp đôi cầu cạn 457,75 tỷ/km), PA3 đội chi phí thêm <strong>+2.406 tỷ đồng</strong> dù tuyến ngắn hơn 2,74 km.
+          </p>
+        </article>
+      </section>
+
+      <!-- STEP 9: Điểm nhạy cảm TĐC Trường Sơn & Các phương án nhánh PA1-A, PA1-B, PA3-A -->
+      <section class="vne-step-item step-split" data-step="9" id="step-9">
+        <article class="vne-step-card">
+          <div class="vne-step-meta">
+            <span class="vne-step-num">Bước 09 / 16 · Nút thắt TĐC Trường Sơn</span>
+            <span class="vne-step-km">Km388 → Km399</span>
+          </div>
+          <h2>Khu TĐC Trường Sơn (259 ha) và lý do nghiên cứu thêm các nhánh PA1-A, PA1-B, PA3-A</h2>
+          <p>
+            Điểm bất lợi duy nhất của <span class="hl-pa1">PA1</span> (và <span class="hl-pa3">PA3</span>) khi tiếp cận Ga Vũng Áng là cắt <strong>1,40 km</strong> qua cả hai khu Đông (158 ha) &amp; Tây (101 ha) của <strong>Khu tái định cư Trường Sơn</strong> (chiếm <strong>2,25 ha đất ở</strong> trong ranh 52 m), trong khi <span class="hl-pa2">PA2</span> chỉ lướt 0,40 km mép Đông (không phạm đất ở).
+          </p>
+          <p>
+            Tư vấn đã mở rộng kiểm tra các phương án nhánh để giải bài toán này:
+            <br/>• <strong>PA1-B (75,30 km):</strong> Tách từ Km394 vòng Đông giữ nguyên đất ở TĐC (chỉ phạm 0,21 ha), nhưng tuyến dài thêm 2,6 km và phải đào <strong>01 hầm liền dài tới 8,65 km</strong> qua Hoành Sơn.
+            <br/>• <strong>PA1-A (71,34 km):</strong> Tránh TĐC nhưng cắt vào <strong>Mỏ đất Cà Cưỡng GĐ2</strong> (0,34 km), phạm 1.203 nhà và 20 vị trí điện cao thế.
+            <br/>• <strong>PA3-A (64,04 km):</strong> Đi thẳng phía Tây tránh TĐC nhưng cắt 6 lần đứt gãy, phạm 63 m đất QP/AN và phải dời ga xa Kỳ Anh 13 km.
+          </p>
+          <div class="vne-thumb-grid">
+            <div class="vne-thumb-item" data-lightbox="assets/images/3d_pa1_1a_1b.jpg" data-caption="So sánh 3D cụm phương án PA1, PA1-A và PA1-B qua khu TĐC Trường Sơn và dãy Hoành Sơn.">
+              <img src="assets/images/3d_pa1_1a_1b.jpg" alt="3D PA1 1A 1B" />
+              <div class="vne-thumb-cap">3D Nhánh PA1 · 1-A · 1-B</div>
+            </div>
+            <div class="vne-thumb-item" data-lightbox="assets/images/3d_pa3_3a.jpg" data-caption="So sánh 3D cụm phương án PA3 và PA3-A phía Tây đường bộ cao tốc.">
+              <img src="assets/images/3d_pa3_3a.jpg" alt="3D PA3 3A" />
+              <div class="vne-thumb-cap">3D Nhánh PA3 · 3-A</div>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- STEP 10: Vượt dãy Hoành Sơn & Trắc dọc tương tác -->
+      <section class="vne-step-item" data-step="10" id="step-10">
+        <article class="vne-step-card">
+          <div class="vne-step-meta">
+            <span class="vne-step-num">Bước 10 / 16 · Vượt dãy Hoành Sơn</span>
+            <span class="vne-step-km">Km399 → Km409 · Đèo Ngang</span>
+          </div>
+          <h2>Xuyên dãy Hoành Sơn đỉnh 722 m và đối chiếu Trắc dọc kỹ thuật</h2>
+          <p>
+            Tại ranh giới Hà Tĩnh – Quảng Trị (<code>Km400+817</code>), dãy Hoành Sơn vươn cao <strong>722 m</strong> đâm thẳng ra biển. Cả 3 phương án chính đều tổ chức vượt núi bằng <strong>cụm 2 hầm liên tiếp</strong> để khống chế độ dốc dọc ≤ 15‰:
+          </p>
+          <p>
+            • <span class="hl-pa1">PA1:</span> 2 hầm Hoành Sơn (<strong>3,75 km + 4,41 km</strong>), đỉnh đường đỏ <strong>+160 m</strong>, trụ cầu cao nhất ~77 m.<br/>
+            • <span class="hl-pa2">PA2:</span> 2 hầm Hoành Sơn (<strong>3,68 km + 4,82 km</strong>), đỉnh đường đỏ thấp nhất <strong>+133 m</strong>, trụ cầu cao nhất ~57 m.<br/>
+            • <span class="hl-pa3">PA3:</span> 2 hầm Hoành Sơn (<strong>3,81 km + 4,59 km</strong>), đỉnh đường đỏ <strong>+148 m</strong>, 4,8 km cầu cao trên 60 m.
+          </p>
+          <p style="font-size:12.5px;color:#0284c7;font-weight:600;margin-bottom:0;">
+            💡 Hãy di chuột trên khung <strong>Biểu đồ Trắc dọc</strong> góc trái bên dưới để dò cao độ tự nhiên – đỉnh ray theo thời gian thực trên bản đồ!
+          </p>
+        </article>
+      </section>
+
+      <!-- STEP 11: SPLIT-SCREEN 3: 2 vị trí Ga Vũng Áng trên Quy hoạch mở rộng -->
+      <section class="vne-step-item step-split" data-step="11" id="step-11">
+        <article class="vne-step-card">
+          <div class="vne-step-meta">
+            <span class="vne-step-num">Bước 11 / 16 · Quy hoạch Ga Vũng Áng</span>
+            <span class="vne-step-km">Phường Sông Trí · Km391</span>
+          </div>
+          <h2>Hai vị trí Ga Vũng Áng đặt trên 3.622 lô đất Quy hoạch mở rộng</h2>
+          <p>
+            Khi chồng xếp trực tiếp bản vẽ <strong>Quy hoạch chung KKT Vũng Áng mở rộng</strong> lên ảnh vệ tinh thực địa, sự khác biệt chiến lược giữa 2 vị trí nhà ga tại phường Sông Trí hiện rõ:
+          </p>
+          <div class="vne-opt-pills">
+            <div class="vne-opt-row pa1">
+              <div class="vne-opt-row-head">
+                <span>Ga Vũng Áng PA1 / PA3 (Km391+110)</span>
+                <span>Nền cao +22 m</span>
+              </div>
+              Nằm ở rìa phía Nam dọc <strong>tuyến tránh QL1 (cách ~70 m)</strong>; 54% diện tích dưới khung ga là đất giao thông, 32% cây xanh, <strong>0 nhà dân trong khung ga</strong> — đấu nối quốc lộ tức thì và rất dễ GPMB.
+            </div>
+            <div class="vne-opt-row pa2">
+              <div class="vne-opt-row-head">
+                <span>Ga Vũng Áng Mới PA2 (Km391+280)</span>
+                <span>Hướng biển Kỳ Ninh</span>
+              </div>
+              Đặt ngay <strong>trái tim vùng phát triển đô thị mới hướng ra biển</strong> (cách biển 5,2 km so với 9,7 km của PA1). Đổi lại, nền ven sông trũng (+2 m), vướng ~16 nhà trong khung ga và cần làm 1,05 km đường nối ĐT.547.
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- STEP 12: Vòng tiếp cận 3km - 5km - 7km & Chấm điểm trọng số Ga Vũng Áng -->
+      <section class="vne-step-item" data-step="12" id="step-12">
+        <article class="vne-step-card">
+          <div class="vne-step-meta">
+            <span class="vne-step-num">Bước 12 / 16 · Đô thị TOD &amp; Tiếp cận</span>
+            <span class="vne-step-km">Bán kính 3 – 5 – 7 km</span>
+          </div>
+          <h2>Đô thị biển gấp đôi và công cụ chấm điểm trọng số 80 vs 75 điểm</h2>
+          <p>
+            Trong bán kính <strong>3 km</strong>, Ga PA2 ôm trọn <strong>672 ha đất đô thị mới</strong> và <strong>6,3 nghìn dân</strong> (gấp đôi mức 330 ha và 3,3 nghìn dân của Ga PA1). Tính trong vòng <strong>7 km</strong>, Ga PA2 tiếp cận <strong>313 ha đô thị mới ven biển</strong> trong khi Ga PA1 chỉ đạt <strong>5 ha</strong>.
+          </p>
+          <div class="vne-score-widget">
+            <div class="vne-slider-label" style="color:#1e293b;font-weight:700;">
+              <span>Trọng số ưu tiên Đô thị mới &amp; Hành khách:</span>
+              <strong id="va-weight-lbl" style="color:#9f224e;">64% (Báo cáo)</strong>
+            </div>
+            <input type="range" id="va-weight-slider" min="20" max="85" value="64" style="width:100%;accent-color:#9f224e;cursor:pointer;" />
+            <div class="vne-score-bars">
+              <div>
+                <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;">
+                  <span style="color:#0891b2;">Ga Mới PA2 (Hướng đô thị biển)</span>
+                  <span id="va-score-pa2">80 điểm</span>
+                </div>
+                <div class="vne-score-bar-track">
+                  <div class="vne-score-bar-fill" id="va-bar-pa2" style="width:80%;background:#06b6d4;"></div>
+                </div>
+              </div>
+              <div>
+                <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;">
+                  <span style="color:#dc2626;">Ga Vũng Áng PA1 (Thuận lợi QL1 &amp; GPMB)</span>
+                  <span id="va-score-pa1">75 điểm</span>
+                </div>
+                <div class="vne-score-bar-track">
+                  <div class="vne-score-bar-fill" id="va-bar-pa1" style="width:75%;background:#ef4444;"></div>
+                </div>
+              </div>
+            </div>
+            <div id="va-verdict-text" style="font-size:11.5px;color:#475569;margin-top:8px;line-height:1.45;">
+              👉 <strong>Ưu tiên Ga PA2 (80 vs 75 điểm)</strong> khi đặt mục tiêu phát triển TOD đô thị biển (cần kèm điều kiện làm đường nối ĐT.547 và xử lý nền trũng). Kéo thanh trượt về bên trái nếu ưu tiên tiến độ GPMB &amp; đấu nối QL1!
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- STEP 13: Giao cắt Lưới điện 500kV/220kV/110kV & Cao tốc CT.01 -->
+      <section class="vne-step-item" data-step="13" id="step-13">
+        <article class="vne-step-card">
+          <div class="vne-step-meta">
+            <span class="vne-step-num">Bước 13 / 16 · Hạ tầng kỹ thuật</span>
+            <span class="vne-step-km">500kV · 220kV · CT.01</span>
+          </div>
+          <h2>Giao cắt lưới điện truyền tải 500kV – 220kV và Cao tốc Bắc – Nam</h2>
+          <p>
+            Hành lang Hà Tĩnh – Quảng Trạch là trục năng lượng trọng điểm với TBA 500kV Hà Tĩnh, TBA 500kV Vũng Áng và Sân phân phối 500kV Quảng Trạch. Bản đồ thể hiện toàn bộ <strong>62 tuyến dây cao thế và 19 trạm biến áp</strong>:
+          </p>
+          <div class="vne-kpi-grid">
+            <div class="vne-kpi-box">
+              <span class="val" style="color:#dc2626">12 vị trí</span>
+              <span class="lbl">PA1 cắt điện (7×500kV, 5×220kV) · 0 cắt CT.01</span>
+            </div>
+            <div class="vne-kpi-box">
+              <span class="val" style="color:#0891b2">10 vị trí</span>
+              <span class="lbl">PA2 cắt điện (5×500kV, 3×220kV, 2×110kV)</span>
+            </div>
+            <div class="vne-kpi-box">
+              <span class="val" style="color:#c026d3">11 vị trí</span>
+              <span class="lbl">PA3 cắt điện (9×500kV) · Cắt CT.01 2 lần</span>
+            </div>
+          </div>
+          <p style="margin-bottom:0;font-size:13px;">
+            Cả <strong>PA1 và PA2 đều không giao cắt thêm với Cao tốc CT.01</strong> trên đoạn Km350–Km422,7, trong khi PA3 phải vượt chéo cao tốc CT.01 hai lần và cắt tới 9 mạch 500kV.
+          </p>
+        </article>
+      </section>
+
+      <!-- STEP 14: 34 Khu Tái định cư dọc tỉnh Hà Tĩnh -->
+      <section class="vne-step-item" data-step="14" id="step-14">
+        <article class="vne-step-card">
+          <div class="vne-step-meta">
+            <span class="vne-step-num">Bước 14 / 16 · An sinh &amp; Tái định cư</span>
+            <span class="vne-step-km">34 Khu TĐC toàn tỉnh</span>
+          </div>
+          <h2>Mạng lưới 34 khu tái định cư chuẩn bị sẵn dọc hành lang dự án</h2>
+          <p>
+            Để chủ động mặt bằng khởi công, tỉnh Hà Tĩnh đã quy hoạch <strong>34 khu tái định cư</strong> trải dọc từ <em>01. Đức Quang</em>, <em>Bắc/Nam Hồng Lĩnh</em>, <em>Can Lộc</em>, <em>Thạch Hà</em>, <em>Hà Huy Tập</em>, <em>Cẩm Xuyên</em> đến <em>34. Kỳ Hoa – Trường Lạc</em> (hiển thị bằng các điểm vàng trên bản đồ — bấm vào từng điểm để xem vị trí).
+          </p>
+          <div class="vne-kpi-grid">
+            <div class="vne-kpi-box">
+              <span class="val">327,8 ha</span>
+              <span class="lbl">GPMB sơ bộ PA1 (12,59 ha đất ở)</span>
+            </div>
+            <div class="vne-kpi-box">
+              <span class="val">341,1 ha</span>
+              <span class="lbl">GPMB sơ bộ PA2 (20,84 ha đất ở)</span>
+            </div>
+            <div class="vne-kpi-box">
+              <span class="val">250,8 ha</span>
+              <span class="lbl">GPMB sơ bộ PA3 (8,98 ha đất ở)</span>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- STEP 15: Bảng tổng hợp so sánh & Tra cứu 64 Cầu/Hầm (VnExpress Step 15 Table Card) -->
+      <section class="vne-step-item step-wide" data-step="15" id="step-15">
+        <article class="vne-step-card wide-table-card">
+          <div class="vne-step-meta">
+            <span class="vne-step-num">Bước 15 / 16 · Bảng dữ liệu định lượng</span>
+            <span class="vne-step-km">NQ 172/2024 ĐC CSG 2026</span>
+          </div>
+          <h2>Đối chiếu toàn diện chỉ tiêu Kỹ thuật – Kinh tế &amp; Danh mục 64 Cầu – Hầm</h2>
+
+          <div class="vne-table-tabs">
+            <button class="vne-table-tab active" data-ttab="main3">03 Phương án chính (PA1 · PA2 · PA3)</button>
+            <button class="vne-table-tab" data-ttab="subopts">Phương án nhánh (1A/1B · 3A)</button>
+            <button class="vne-table-tab" data-ttab="structures">Tra cứu 64 Cầu &amp; Hầm (Click bay tới)</button>
+          </div>
+
+          <!-- Dynamic Table Pane -->
+          <div id="vne-table-pane-content"></div>
+        </article>
+      </section>
+
+      <!-- STEP 16: Chế độ Tự do khám phá (VnExpress Step 16 Explorer) -->
+      <section class="vne-step-item step-explorer" data-step="16" id="step-16">
+        <article class="vne-step-card explorer-hint-card">
+          <div class="vne-step-meta">
+            <span class="vne-step-num" style="background:rgba(59,130,246,0.25);color:#60a5fa;">Bước 16 / 16 · Tự do khám phá</span>
+            <span class="vne-step-km" style="color:#94a3b8;">Kiến nghị: PA1 (xem xét PA2 tại Vũng Áng)</span>
+          </div>
+          <h2>Tra cứu từng xã/phường, nhà ga, khu TĐC và lớp quy hoạch</h2>
+          <p>
+            Sử dụng bảng điều khiển góc trên bên phải để <strong>tìm kiếm nhanh 27 xã/phường, nhà ga, 34 khu TĐC</strong>, chuyển đổi 4 chế độ bản đồ, bật/tắt 12 nhóm đất quy hoạch Vũng Áng và kéo thanh độ đậm để đối chiếu với ảnh vệ tinh thực địa.
+          </p>
+        </article>
+      </section>
+
+    </div><!-- /.vne-steps-track -->
+  </main>
+
+  <!-- Editorial Footer: Methodology, Sources & Credits -->
+  <footer class="vne-article-footer">
+    <div class="vne-footer-inner">
+      <div class="vne-methodology-box">
+        <h3>Về dữ liệu &amp; Phương pháp tính toán</h3>
+        <ul>
+          <li><strong>Hồ sơ kỹ thuật &amp; Bình đồ – Trắc dọc:</strong> Trích xuất trực tiếp từ bình đồ và trắc dọc thiết kế Civil 3D (<code>RailOptionTool</code>, hệ tọa độ quốc gia VN-2000 kinh tuyến trục 105°, chuyển đổi Helmert 7 tham số sang WGS84 sai số &lt; 0,7 m), gồm đoạn so sánh chuyên sâu <code>Km350+000 – Km422+734,92</code> và toàn hành lang <code>Km295+000 – Km422+734,92</code>.</li>
+          <li><strong>Quy hoạch &amp; Hạ tầng liên quan:</strong> Bản đồ Quy hoạch chung Khu kinh tế Vũng Áng mở rộng (3.622 lô quy hoạch sử dụng đất), bình đồ lưới điện truyền tải 500kV – 220kV – 110kV, dữ liệu 34 khu tái định cư tỉnh Hà Tĩnh và 9 vị trí vi chỉnh theo Văn bản số <code>4092/UBND-GT</code> ngày 16/06/2025 của UBND tỉnh Hà Tĩnh.</li>
+          <li><strong>Cơ sở ước tính chi phí &amp; GPMB sơ bộ:</strong> Ranh GPMB sơ bộ tính theo bề rộng cầu cạn <code>±26 m</code> (52 m), nền đào đắp <code>±30 m</code> (60 m), hầm <code>0 m</code>. Suất chi phí xây dựng hạ tầng áp dụng theo <strong>Nghị quyết 172/2024/QH15</strong> điều chỉnh theo chỉ số giá xây dựng quốc gia đến năm 2026 (hệ số <code>1,0596</code>: Cầu cạn L&lt;50m = <code>457,75 tỷ/km</code>; Hầm qua núi NATM = <code>884,76 tỷ/km</code>; Nền đào = <code>125,35 tỷ/km</code>; Nền đắp = <code>139,35 tỷ/km</code>).</li>
+          <li><strong>Bản đồ nền:</strong> Ảnh vệ tinh Esri World Imagery, bản đồ nền CartoDB / OpenStreetMap và Mô hình 3D Three.js + N8AO hành lang Ga Hà Tĩnh – Vũng Áng – Đèo Ngang.</li>
+        </ul>
+      </div>
+
+      <div class="vne-credits-bar">
+        <div>
+          <strong>Chuyên đề Trực quan hóa Phương án Thiết kế Đường sắt Tốc độ cao Bắc – Nam (Đoạn Hà Tĩnh)</strong>
+        </div>
+        <div>
+          Định dạng Interactive Scrollytelling GIS · MapLibre GL JS + BIM 3D
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Lightbox Modal for CAD Drawings & 3D Renders -->
+  <div class="vne-modal-backdrop" id="vne-lightbox">
+    <div class="vne-lightbox-box">
+      <img id="vne-lightbox-img" src="" alt="Chi tiết bản vẽ" />
+      <div class="vne-lightbox-foot">
+        <div id="vne-lightbox-cap"></div>
+        <button class="vne-modal-close" id="vne-lightbox-close">✕ Đóng (Esc)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Interactive 3D BIM Viewer Modal (mo_hinh_3d.html) -->
+  <div class="vne-modal-backdrop" id="vne-3d-modal">
+    <div class="vne-3d-modal-box">
+      <div class="vne-3d-modal-head">
+        <span>🚄 Mô hình 3D Tương tác Hành lang Ga Hà Tĩnh · Vũng Áng · Đèo Ngang (350 km/h)</span>
+        <div>
+          <a href="mo_hinh_3d.html" target="_blank" rel="noopener">Mở tab mới toàn màn hình ↗</a>
+          <button class="vne-modal-close" id="vne-3d-close">✕ Đóng</button>
+        </div>
+      </div>
+      <iframe id="vne-3d-iframe" title="Mô hình 3D HSR Hà Tĩnh"></iframe>
+    </div>
+  </div>
+
+  <!-- Precompiled Real WGS84 GIS Datasets -->
+  <script src="assets/data/hsr_data.js"></script>
+  <script src="assets/data/vung_ang_zoning.js"></script>
+  <script src="assets/js/vne_hsr_app.js"></script>
+</body>
+</html>

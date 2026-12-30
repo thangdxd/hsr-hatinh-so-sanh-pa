@@ -1,0 +1,1646 @@
+/* ==========================================================================
+   VnExpress Spotlight / Interactive Scrollytelling Style
+   Chuyên đề: So sánh Phương án Thiết kế Đường sắt Tốc độ cao (HSR) đoạn Hà Tĩnh
+   ========================================================================== */
+
+:root {
+  --vne-burgundy: #9f224e;
+  --vne-burgundy-dark: #7d183b;
+  --vne-bg-dark: #1c222d;
+  --vne-panel-dark: rgba(30, 35, 44, 0.94);
+  --vne-panel-border: rgba(255, 255, 255, 0.13);
+  --vne-card-bg: rgba(255, 255, 255, 0.96);
+  --vne-text-main: #1e293b;
+  --vne-text-muted: #64748b;
+  --pa1-color: #ef4444;
+  --pa2-color: #06b6d4;
+  --pa3-color: #d946ef;
+  --prefs-color: #f59e0b;
+  --bridge-color: #38bdf8;
+  --tunnel-color: #f97316;
+  --earth-color: #22c55e;
+  --header-h: 54px;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-serif: 'Merriweather', Georgia, 'Times New Roman', serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  font-family: var(--font-sans);
+  color: var(--vne-text-main);
+  background: #f8fafc;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* --- Top Editorial Masthead --- */
+.vne-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  height: var(--header-h);
+  background: rgba(255, 255, 255, 0.97);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid #e2e8f0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 20px;
+  gap: 12px;
+}
+
+.vne-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex: 0 1 auto;
+}
+
+.vne-badge {
+  background: var(--vne-burgundy);
+  color: #fff;
+  font-weight: 800;
+  font-size: 11px;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  padding: 4px 9px;
+  border-radius: 4px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.vne-breadcrumb {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #334155;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.vne-breadcrumb span {
+  color: #94a3b8;
+  font-weight: 400;
+  margin: 0 5px;
+}
+
+.vne-chapter-nav {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  flex-shrink: 0;
+}
+
+.vne-chap-btn {
+  border: none;
+  background: transparent;
+  color: #475569;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 5px 9px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.18s ease;
+  white-space: nowrap;
+}
+
+.vne-chap-btn:hover {
+  background: #f1f5f9;
+  color: #0f172a;
+}
+
+.vne-chap-btn.active {
+  background: #fdf2f6;
+  color: var(--vne-burgundy);
+}
+
+.vne-top-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.vne-btn-3d {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: linear-gradient(135deg, #9f224e 0%, #be123c 100%);
+  color: #fff;
+  border: none;
+  border-radius: 999px;
+  padding: 7px 14px;
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(159, 34, 78, 0.28);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  white-space: nowrap;
+}
+
+.vne-btn-3d:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(159, 34, 78, 0.38);
+}
+
+.vne-btn-outline {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: #f8fafc;
+  color: #334155;
+  border: 1px solid #cbd5e1;
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  white-space: nowrap;
+}
+
+.vne-btn-outline:hover,
+.vne-btn-outline.active {
+  background: #1e293b;
+  color: #fff;
+  border-color: #1e293b;
+}
+
+.vne-progress-track {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: rgba(226, 232, 240, 0.6);
+}
+
+.vne-progress-bar {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--vne-burgundy), #ef4444, #06b6d4);
+  transition: width 0.12s linear;
+}
+
+/* --- Main Scrollytelling Container --- */
+.vne-story-section {
+  position: relative;
+  width: 100%;
+}
+
+.vne-map-sticky-viewport {
+  position: sticky;
+  top: var(--header-h);
+  width: 100%;
+  height: calc(100vh - var(--header-h));
+  background: var(--vne-bg-dark);
+  overflow: hidden;
+  z-index: 1;
+}
+
+#vne-map-main {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* --- Synchronized Dual-Map Split View (#vne-map-split-view) --- */
+.vne-split-view {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  width: 100%;
+  height: 100%;
+  z-index: 4;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s ease;
+}
+
+.vne-split-view.active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.vne-split-pane {
+  position: relative;
+  flex: 1;
+  height: 100%;
+  overflow: hidden;
+}
+
+.vne-split-pane.left {
+  border-right: 2px solid rgba(255, 255, 255, 0.85);
+}
+
+.vne-split-canvas {
+  width: 100%;
+  height: 100%;
+}
+
+.vne-split-header {
+  position: absolute;
+  top: 14px;
+  left: 16px;
+  z-index: 12;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(15, 23, 42, 0.86);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  padding: 6px 12px;
+  border-radius: 999px;
+  color: #fff;
+  font-size: 12.5px;
+  font-weight: 700;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.32);
+}
+
+.vne-split-header .dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.vne-split-select {
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 999px;
+  padding: 2px 8px;
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  outline: none;
+}
+
+.vne-split-select option {
+  background: #1e293b;
+  color: #fff;
+}
+
+.vne-split-badge-center {
+  position: absolute;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 15;
+  background: var(--vne-burgundy);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+/* --- Step 1 Hero Intro Overlay (VnExpress Bottom-Left Spotlight Title) --- */
+.vne-hero-intro {
+  position: absolute;
+  left: 44px;
+  bottom: 42px;
+  max-width: 650px;
+  z-index: 8;
+  color: #fff;
+  pointer-events: none;
+  transition: opacity 0.4s ease, transform 0.4s ease;
+}
+
+.vne-hero-intro.hidden {
+  opacity: 0;
+  transform: translateY(18px);
+}
+
+.vne-hero-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(159, 34, 78, 0.92);
+  color: #fff;
+  padding: 5px 12px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.7px;
+  margin-bottom: 14px;
+}
+
+.vne-hero-intro h1 {
+  font-family: var(--font-serif);
+  font-size: clamp(26px, 3.1vw, 42px);
+  line-height: 1.25;
+  font-weight: 800;
+  margin: 0 0 14px;
+  text-shadow: 0 4px 24px rgba(0, 0, 0, 0.75);
+}
+
+.vne-hero-intro p {
+  font-size: 16px;
+  line-height: 1.6;
+  color: rgba(248, 250, 252, 0.93);
+  margin: 0 0 18px;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.8);
+}
+
+.vne-hero-kpis {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.vne-hero-kpi {
+  background: rgba(15, 23, 42, 0.78);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 10px;
+  padding: 8px 14px;
+}
+
+.vne-hero-kpi strong {
+  display: block;
+  font-size: 18px;
+  font-weight: 800;
+  color: #38bdf8;
+}
+
+.vne-hero-kpi span {
+  font-size: 11.5px;
+  color: #cbd5e1;
+}
+
+.vne-hero-gradient {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(15deg, rgba(11, 15, 25, 0.84) 0%, rgba(11, 15, 25, 0.32) 44%, transparent 72%);
+  z-index: 6;
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+}
+
+.vne-hero-gradient.hidden {
+  opacity: 0;
+}
+
+/* --- Step 4 Architectural 3D Elbow-Leader Callouts --- */
+.vne-step4-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 9;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+
+.vne-step4-overlay.active {
+  opacity: 1;
+}
+
+#vne-step4-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.vne-arch-card {
+  position: absolute;
+  width: 245px;
+  background: rgba(17, 24, 39, 0.92);
+  backdrop-filter: blur(10px);
+  border: 1.5px solid rgba(255, 255, 255, 0.72);
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+  pointer-events: auto;
+  cursor: pointer;
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.vne-arch-card:hover {
+  transform: translateY(-3px) scale(1.02);
+  border-color: #38bdf8;
+}
+
+.vne-arch-card img {
+  width: 100%;
+  height: 124px;
+  object-fit: cover;
+  display: block;
+}
+
+.vne-arch-card-body {
+  padding: 8px 10px;
+  color: #fff;
+}
+
+.vne-arch-card-tag {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: #38bdf8;
+  letter-spacing: 0.5px;
+}
+
+.vne-arch-card-title {
+  font-size: 12.5px;
+  font-weight: 700;
+  margin-top: 2px;
+  line-height: 1.3;
+}
+
+/* Position 4 perimeter 3D cards below top legend and clear of right narrative card */
+.vne-arch-card {
+  width: 232px;
+}
+.vne-arch-card.pos-1 { top: 60px; left: 20px; }
+.vne-arch-card.pos-2 { top: 60px; left: 266px; }
+.vne-arch-card.pos-3 { bottom: 24px; left: 20px; }
+.vne-arch-card.pos-4 { bottom: 24px; left: 266px; }
+
+/* --- Floating Dark Pill Legend (VnExpress Steps 12-15 Style) --- */
+.vne-floating-legend {
+  position: absolute;
+  top: 14px;
+  left: 18px;
+  z-index: 11;
+  background: var(--vne-panel-dark);
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--vne-panel-border);
+  border-radius: 12px;
+  padding: 9px 14px;
+  color: #f8fafc;
+  font-size: 12px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  max-width: calc(100% - 520px);
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.vne-floating-legend.hidden {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-8px);
+}
+
+.vne-leg-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.vne-leg-line {
+  width: 20px;
+  height: 3.5px;
+  border-radius: 2px;
+  display: inline-block;
+}
+
+.vne-leg-line.dashed {
+  background: repeating-linear-gradient(90deg, var(--prefs-color) 0 5px, transparent 5px 9px);
+}
+
+.vne-leg-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  display: inline-block;
+  border: 1.5px solid #fff;
+}
+
+/* --- Interactive Longitudinal Profile Drawer (Trắc dọc PA1 / PA2 / PA3) --- */
+.vne-profile-drawer {
+  position: absolute;
+  left: 18px;
+  bottom: 18px;
+  width: min(680px, calc(100% - 510px));
+  min-width: 340px;
+  z-index: 14;
+  background: rgba(18, 23, 33, 0.95);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 14px;
+  padding: 12px 14px 10px;
+  color: #f8fafc;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.48);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(16px);
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.vne-profile-drawer.active {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+
+.vne-prof-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+  flex-wrap: wrap;
+}
+
+.vne-prof-title {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #e2e8f0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.vne-prof-tabs {
+  display: flex;
+  gap: 5px;
+}
+
+.vne-prof-tab {
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.06);
+  color: #cbd5e1;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.vne-prof-tab.active[data-opt="pa1"] { background: var(--pa1-color); border-color: var(--pa1-color); color: #fff; }
+.vne-prof-tab.active[data-opt="pa2"] { background: var(--pa2-color); border-color: var(--pa2-color); color: #082f49; }
+.vne-prof-tab.active[data-opt="pa3"] { background: var(--pa3-color); border-color: var(--pa3-color); color: #fff; }
+
+#vne-profile-canvas {
+  width: 100%;
+  height: 155px;
+  display: block;
+  cursor: crosshair;
+}
+
+.vne-prof-readout {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: #94a3b8;
+  margin-top: 5px;
+}
+
+/* --- Step 16 Self-Service Explorer HUD (Exact VnExpress Step 16 Layout) --- */
+.vne-explorer-hud {
+  position: absolute;
+  inset: 0;
+  z-index: 16;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.vne-explorer-hud.active {
+  opacity: 1;
+}
+
+.vne-explorer-top-pills {
+  position: absolute;
+  top: 16px;
+  left: 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  pointer-events: auto;
+  max-width: calc(100% - 375px);
+}
+
+.vne-pill-group {
+  display: flex;
+  flex-wrap: wrap;
+  background: rgba(24, 29, 38, 0.92);
+  backdrop-filter: blur(10px);
+  padding: 4px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.32);
+}
+
+.vne-mode-pill {
+  border: none;
+  background: transparent;
+  color: #cbd5e1;
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  font-weight: 700;
+  padding: 7px 15px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.18s ease;
+  white-space: nowrap;
+}
+
+.vne-mode-pill.active {
+  background: #2563eb;
+  color: #fff;
+  box-shadow: 0 2px 10px rgba(37, 99, 235, 0.45);
+}
+
+.vne-click-hint {
+  font-size: 11px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.85);
+  background: rgba(15, 23, 42, 0.65);
+  padding: 2px 9px;
+  border-radius: 999px;
+}
+
+.vne-explorer-card {
+  position: absolute;
+  top: 16px;
+  right: 18px;
+  width: 328px;
+  max-height: calc(100% - 36px);
+  overflow-y: auto;
+  background: rgba(34, 39, 48, 0.95);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 14px;
+  padding: 14px;
+  color: #f8fafc;
+  box-shadow: 0 14px 38px rgba(0, 0, 0, 0.45);
+  pointer-events: auto;
+}
+
+.vne-search-wrap {
+  position: relative;
+  margin-bottom: 12px;
+}
+
+.vne-search-input {
+  width: 100%;
+  background: #fff;
+  color: #0f172a;
+  border: none;
+  border-radius: 999px;
+  padding: 9px 32px 9px 34px;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 500;
+  outline: none;
+}
+
+.vne-search-icon {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #64748b;
+  font-size: 13px;
+  pointer-events: none;
+}
+
+.vne-search-clear {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  border: none;
+  background: transparent;
+  color: #64748b;
+  font-size: 16px;
+  cursor: pointer;
+  display: none;
+}
+
+.vne-search-dropdown {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  background: #1e2430;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 10px;
+  max-height: 230px;
+  overflow-y: auto;
+  z-index: 30;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5);
+  display: none;
+}
+
+.vne-search-dropdown.open {
+  display: block;
+}
+
+.vne-search-opt {
+  padding: 8px 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+}
+
+.vne-search-opt:hover {
+  background: rgba(59, 130, 246, 0.22);
+}
+
+.vne-search-opt small {
+  color: #94a3b8;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.vne-slider-row {
+  margin-bottom: 12px;
+}
+
+.vne-slider-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: #cbd5e1;
+  margin-bottom: 5px;
+}
+
+.vne-slider-row input[type="range"] {
+  width: 100%;
+  accent-color: #3b82f6;
+  cursor: pointer;
+}
+
+.vne-filter-sec-title {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: #94a3b8;
+  margin: 10px 0 7px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.vne-filter-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 7px 8px;
+}
+
+.vne-chk-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  color: #e2e8f0;
+  cursor: pointer;
+  user-select: none;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.vne-chk-label input {
+  display: none;
+}
+
+.vne-chk-box {
+  width: 15px;
+  height: 15px;
+  border-radius: 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  font-weight: 900;
+  color: #fff;
+  flex-shrink: 0;
+  border: 1.5px solid rgba(255, 255, 255, 0.35);
+  opacity: 0.35;
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+.vne-chk-label input:checked + .vne-chk-box {
+  opacity: 1;
+  border-color: transparent;
+}
+
+/* --- Bottom-Right Vertical Dark Map Controls (VnExpress Exact Style) --- */
+.vne-map-nav {
+  position: absolute;
+  right: 16px;
+  bottom: 22px;
+  z-index: 17;
+  background: rgba(24, 28, 36, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+}
+
+.vne-nav-btn {
+  width: 34px;
+  height: 32px;
+  border: none;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  background: transparent;
+  color: #e2e8f0;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s ease;
+}
+
+.vne-nav-btn:last-child {
+  border-bottom: none;
+}
+
+.vne-nav-btn:hover {
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+}
+
+/* --- Scrollytelling Narrative Track & Cards --- */
+.vne-steps-track {
+  position: relative;
+  z-index: 10;
+  margin-top: calc(-100vh + var(--header-h));
+  pointer-events: none;
+}
+
+.vne-step-item {
+  min-height: 92vh;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 36px 54px 36px 24px;
+}
+
+.vne-step-item.step-hero {
+  min-height: 96vh;
+}
+
+.vne-step-item.step-wide {
+  align-items: flex-start;
+  padding-top: 72px;
+}
+
+.vne-step-item.step-explorer {
+  min-height: 105vh;
+  align-items: flex-end;
+  justify-content: flex-start;
+  padding-bottom: 28px;
+  padding-left: 22px;
+}
+
+.vne-step-card {
+  width: 100%;
+  max-width: 452px;
+  background: var(--vne-card-bg);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(226, 232, 240, 0.92);
+  border-radius: 18px;
+  padding: 22px 24px;
+  box-shadow: 0 18px 48px rgba(15, 23, 42, 0.25);
+  pointer-events: auto;
+  transition: transform 0.28s ease, box-shadow 0.28s ease, opacity 0.28s ease;
+}
+
+.vne-step-card.wide-table-card {
+  max-width: 720px;
+}
+
+.vne-step-card.explorer-hint-card {
+  max-width: 410px;
+  background: rgba(24, 29, 38, 0.92);
+  color: #f8fafc;
+  border-color: rgba(255, 255, 255, 0.15);
+  padding: 16px 18px;
+}
+
+.vne-step-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.vne-step-num {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: var(--vne-burgundy);
+  background: #fdf2f6;
+  padding: 3px 9px;
+  border-radius: 999px;
+}
+
+.vne-step-km {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #64748b;
+}
+
+.vne-step-card h2 {
+  font-family: var(--font-serif);
+  font-size: 19.5px;
+  line-height: 1.35;
+  margin: 0 0 10px;
+  color: #0f172a;
+}
+
+.vne-step-card.explorer-hint-card h2 {
+  color: #fff;
+  font-size: 16.5px;
+}
+
+.vne-step-card p {
+  font-size: 14.5px;
+  line-height: 1.62;
+  color: #334155;
+  margin: 0 0 12px;
+}
+
+.vne-step-card.explorer-hint-card p {
+  color: #cbd5e1;
+  font-size: 13px;
+  margin-bottom: 0;
+}
+
+/* Inline VnExpress Color Highlights */
+.hl-pa1 { color: #dc2626; font-weight: 700; }
+.hl-pa2 { color: #0891b2; font-weight: 700; }
+.hl-pa3 { color: #c026d3; font-weight: 700; }
+.hl-prefs { color: #d97706; font-weight: 700; }
+.hl-bridge { color: #0284c7; font-weight: 700; }
+.hl-tunnel { color: #ea580c; font-weight: 700; }
+
+/* Card KPI Grid & Mini Comparison Bars */
+.vne-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 12px 0;
+}
+
+.vne-kpi-box {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 9px 10px;
+}
+
+.vne-kpi-box .val {
+  font-size: 16px;
+  font-weight: 800;
+  color: #0f172a;
+  display: block;
+}
+
+.vne-kpi-box .lbl {
+  font-size: 11px;
+  color: #64748b;
+  line-height: 1.3;
+}
+
+.vne-opt-pills {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 12px 0;
+}
+
+.vne-opt-row {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-left: 4px solid #94a3b8;
+  border-radius: 9px;
+  padding: 9px 11px;
+  font-size: 12.5px;
+}
+
+.vne-opt-row.pa1 { border-left-color: var(--pa1-color); background: #fef2f2; }
+.vne-opt-row.pa2 { border-left-color: var(--pa2-color); background: #ecfeff; }
+.vne-opt-row.pa3 { border-left-color: var(--pa3-color); background: #fdf4ff; }
+
+.vne-opt-row-head {
+  display: flex;
+  justify-content: space-between;
+  font-weight: 700;
+  margin-bottom: 3px;
+  color: #0f172a;
+}
+
+.vne-badge-rec {
+  background: #16a34a;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 999px;
+}
+
+.vne-badge-consider {
+  background: #0284c7;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 999px;
+}
+
+/* Thumbnail strips & local adjustment selector inside step cards */
+.vne-thumb-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.vne-thumb-item {
+  position: relative;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid #cbd5e1;
+  cursor: pointer;
+  background: #0f172a;
+}
+
+.vne-thumb-item.full {
+  grid-column: 1 / -1;
+}
+
+.vne-thumb-item img {
+  width: 100%;
+  height: 118px;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.22s ease;
+}
+
+.vne-thumb-item.full img {
+  height: 148px;
+}
+
+.vne-thumb-item:hover img {
+  transform: scale(1.04);
+}
+
+.vne-thumb-cap {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(transparent, rgba(15, 23, 42, 0.9));
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 14px 8px 6px;
+}
+
+/* 9 Local Adjustment Chips */
+.vne-adj-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin: 10px 0;
+}
+
+.vne-adj-chip {
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  color: #334155;
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 4px 9px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.vne-adj-chip:hover,
+.vne-adj-chip.active {
+  background: var(--vne-burgundy);
+  border-color: var(--vne-burgundy);
+  color: #fff;
+}
+
+.vne-adj-preview {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  overflow: hidden;
+  margin-top: 8px;
+}
+
+.vne-adj-preview img {
+  width: 100%;
+  height: 156px;
+  object-fit: cover;
+  cursor: zoom-in;
+  display: block;
+}
+
+.vne-adj-preview-body {
+  padding: 8px 11px;
+  font-size: 12.5px;
+  color: #334155;
+}
+
+/* Step 12 Interactive Vung Ang Station Scoring Widget */
+.vne-score-widget {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 12px;
+  margin-top: 10px;
+}
+
+.vne-score-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.vne-score-bar-track {
+  height: 10px;
+  background: #e2e8f0;
+  border-radius: 999px;
+  overflow: hidden;
+  margin-top: 3px;
+}
+
+.vne-score-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.25s ease;
+}
+
+/* --- Step 15 Interactive Comparison & Searchable 64-Structure Table --- */
+.vne-table-tabs {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+
+.vne-table-tab {
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  color: #334155;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 700;
+  padding: 6px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.vne-table-tab.active {
+  background: var(--vne-burgundy);
+  border-color: var(--vne-burgundy);
+  color: #fff;
+}
+
+.vne-table-toolbar {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+}
+
+.vne-table-search {
+  flex: 1;
+  min-width: 180px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 7px 11px;
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  outline: none;
+}
+
+.vne-table-search:focus {
+  border-color: var(--vne-burgundy);
+}
+
+.vne-table-select {
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 600;
+  background: #fff;
+}
+
+.vne-table-wrap {
+  overflow-x: auto;
+  max-height: 370px;
+  overflow-y: auto;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+}
+
+.vne-data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.vne-data-table th {
+  position: sticky;
+  top: 0;
+  background: #f1f5f9;
+  color: #1e293b;
+  font-weight: 700;
+  text-align: left;
+  padding: 8px 10px;
+  border-bottom: 2px solid #cbd5e1;
+  z-index: 2;
+}
+
+.vne-data-table td {
+  padding: 7px 10px;
+  border-bottom: 1px solid #e2e8f0;
+  color: #334155;
+  vertical-align: top;
+}
+
+.vne-data-table tr.clickable-row {
+  cursor: pointer;
+}
+
+.vne-data-table tr.clickable-row:hover td {
+  background: #fdf2f6;
+}
+
+.vne-data-table td.best-cell {
+  background: rgba(22, 163, 74, 0.09);
+  font-weight: 700;
+  color: #15803d;
+}
+
+.vne-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 9px;
+  font-size: 12px;
+  color: #64748b;
+}
+
+.vne-page-btns {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.vne-page-btn {
+  border: 1px solid #cbd5e1;
+  background: #fff;
+  border-radius: 6px;
+  padding: 3px 9px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.vne-page-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* --- Synchronized Orange Hotspot Markers (VnExpress Split-Screen Circles) --- */
+.vne-hotspot-marker {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 2.5px solid #f97316;
+  background: rgba(249, 115, 22, 0.16);
+  box-shadow: 0 0 0 4px rgba(249, 115, 22, 0.18);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+  transition: transform 0.18s ease, background 0.18s ease;
+}
+
+.vne-hotspot-marker:hover {
+  transform: scale(1.18);
+  background: rgba(249, 115, 22, 0.55);
+}
+
+.vne-station-pin {
+  background: #0f172a;
+  color: #fff;
+  border: 2px solid #fff;
+  border-radius: 999px;
+  padding: 3px 9px;
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+  cursor: pointer;
+}
+
+.vne-station-pin.pa1 { background: #dc2626; }
+.vne-station-pin.pa2 { background: #0891b2; }
+.vne-station-pin.pa3 { background: #a21caf; }
+.vne-station-pin.depot { background: #475569; font-size: 10px; }
+
+/* MapLibre Dark Popup matching VnExpress Step 16 */
+.maplibregl-popup-content {
+  background: rgba(24, 29, 38, 0.96) !important;
+  color: #f8fafc !important;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 12px !important;
+  padding: 12px 14px !important;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5) !important;
+  font-family: var(--font-sans);
+  max-width: 290px;
+}
+
+.maplibregl-popup-tip {
+  border-top-color: rgba(24, 29, 38, 0.96) !important;
+  border-bottom-color: rgba(24, 29, 38, 0.96) !important;
+}
+
+.maplibregl-popup-close-button {
+  color: #94a3b8 !important;
+  font-size: 17px !important;
+  padding: 4px 8px !important;
+}
+
+.vne-popup-title {
+  font-size: 13.5px;
+  font-weight: 800;
+  margin-bottom: 4px;
+  padding-right: 14px;
+}
+
+.vne-popup-pill {
+  display: inline-block;
+  background: rgba(16, 185, 129, 0.22);
+  color: #34d399;
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  margin-bottom: 6px;
+}
+
+.vne-popup-desc {
+  font-size: 12px;
+  line-height: 1.5;
+  color: #cbd5e1;
+}
+
+/* --- Editorial Footer Section (VnExpress Methodology & Credits) --- */
+.vne-article-footer {
+  position: relative;
+  z-index: 20;
+  background: #fff;
+  border-top: 1px solid #e2e8f0;
+  padding: 48px 20px 64px;
+}
+
+.vne-footer-inner {
+  max-width: 820px;
+  margin: 0 auto;
+}
+
+.vne-methodology-box {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-left: 4px solid var(--vne-burgundy);
+  border-radius: 12px;
+  padding: 22px 26px;
+  margin-bottom: 28px;
+}
+
+.vne-methodology-box h3 {
+  font-family: var(--font-serif);
+  margin: 0 0 10px;
+  font-size: 18px;
+  color: #0f172a;
+}
+
+.vne-methodology-box ul {
+  margin: 0;
+  padding-left: 18px;
+  color: #475569;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.vne-credits-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-top: 18px;
+  border-top: 1px solid #e2e8f0;
+  color: #64748b;
+  font-size: 13px;
+}
+
+/* --- Lightbox & 3D Viewer Modals --- */
+.vne-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background: rgba(10, 15, 25, 0.88);
+  backdrop-filter: blur(8px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.vne-modal-backdrop.open {
+  display: flex;
+}
+
+.vne-lightbox-box {
+  max-width: 1120px;
+  width: 100%;
+  background: #111827;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.65);
+}
+
+.vne-lightbox-box img {
+  width: 100%;
+  max-height: 76vh;
+  object-fit: contain;
+  background: #090d16;
+  display: block;
+}
+
+.vne-lightbox-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 18px;
+  color: #f8fafc;
+  font-size: 13.5px;
+}
+
+.vne-3d-modal-box {
+  width: 96vw;
+  height: 92vh;
+  background: #0f172a;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 14px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.vne-3d-modal-head {
+  height: 46px;
+  background: #1e293b;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 16px;
+  font-size: 13.5px;
+  font-weight: 700;
+}
+
+.vne-3d-modal-head a {
+  color: #38bdf8;
+  text-decoration: none;
+  font-size: 12.5px;
+  margin-right: 14px;
+}
+
+.vne-modal-close {
+  border: none;
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+  border-radius: 8px;
+  padding: 5px 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.vne-modal-close:hover {
+  background: #ef4444;
+}
+
+#vne-3d-iframe {
+  flex: 1;
+  width: 100%;
+  border: none;
+}
+
+.vne-step-item.step-split {
+  align-items: flex-end;
+  padding-bottom: 54px;
+}
+
+.vne-step-item.step-split .vne-step-card {
+  max-width: 395px;
+  padding: 17px 19px;
+}
+
+@media (max-width: 1280px) {
+  .vne-breadcrumb {
+    display: none;
+  }
+}
+
+/* --- Responsive Mobile / Tablet Layout (VnExpress Bottom-Sheet & Toggle) --- */
+@media (max-width: 960px) {
+  .vne-profile-drawer {
+    display: none;
+  }
+  .vne-profile-drawer.manual-open {
+    display: block;
+    z-index: 35;
+  }
+  .vne-chapter-nav {
+    display: none;
+  }
+  .vne-arch-card.pos-2,
+  .vne-arch-card.pos-4 {
+    display: none;
+  }
+  .vne-step-item {
+    padding: 24px 14px;
+    justify-content: center;
+    align-items: flex-end;
+  }
+  .vne-step-card,
+  .vne-step-card.wide-table-card {
+    max-width: 100%;
+    padding: 16px 18px;
+  }
+  .vne-hero-intro {
+    left: 18px;
+    right: 18px;
+    bottom: 24px;
+  }
+  .vne-floating-legend {
+    max-width: calc(100% - 36px);
+  }
+  .vne-profile-drawer {
+    width: calc(100% - 70px);
+  }
+  .vne-split-view {
+    flex-direction: column;
+  }
+  .vne-split-pane.left {
+    border-right: none;
+    border-bottom: 2px solid rgba(255, 255, 255, 0.85);
+  }
+  .vne-explorer-card {
+    width: 280px;
+    top: 64px;
+  }
+}

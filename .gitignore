@@ -1,0 +1,4 @@
+_raw_extract/
+Thumbs.db
+.DS_Store
+*.pyc
